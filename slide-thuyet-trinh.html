@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Bảo Vệ Khóa Luận — PQP AI-Quizz | Nhóm 17</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --ink: #0f172a;
+      --muted: #334155;
+      --soft: #475569;
+      --blue: #0284c7;
+      --blue-dark: #0369a1;
+      --purple: #7c3aed;
+      --emerald: #059669;
+      --amber: #d97706;
+      --rose: #e11d48;
+      --border: #dbe3ef;
+    }
+    html {
+      -webkit-text-size-adjust: 100%;
+    }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
+      min-height: 100vh;
+      min-height: 100dvh;
+      background:
+        radial-gradient(circle at 10% 15%, #e0f2fe 0%, transparent 42%),
+        radial-gradient(circle at 90% 85%, #ede9fe 0%, transparent 42%),
+        linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+    code {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 0.9em;
+      font-weight: 700;
+      background: #f1f5f9;
+      color: #0f172a;
+      border: 1px solid #cbd5e1;
+      padding: 1px 6px;
+      border-radius: 5px;
+    }
+
+    /* Top Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 11px clamp(14px, 3vw, 32px);
+      font-size: clamp(11px, 1.15vw, 12.5px);
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: var(--blue-dark);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.28);
+      background: rgba(255, 255, 255, 0.84);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: clamp(8px, 1.5vw, 14px);
+      color: var(--soft);
+      white-space: nowrap;
+    }
+    .fs-btn {
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      color: var(--muted);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.16s;
+    }
+    .fs-btn:hover { background: #e2e8f0; color: var(--ink); }
+
+    /* Stage */
+    .stage {
+      flex: 1;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      padding: clamp(14px, 2.5vh, 26px) clamp(14px, 3vw, 36px) clamp(76px, 9.5vh, 92px);
+    }
+    .slide {
+      display: none;
+      width: 100%;
+      max-width: 1120px;
+      margin: auto;
+      animation: fadeSlide 0.26s ease;
+    }
+    .slide.active { display: block; }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Typography */
+    .eyebrow {
+      text-align: center;
+      font-size: clamp(10.5px, 1.1vw, 12px);
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--blue-dark);
+      margin-bottom: 6px;
+      line-height: 1.4;
+    }
+    h1.hero-title {
+      text-align: center;
+      font-size: clamp(25px, 3.8vw, 44px);
+      font-weight: 800;
+      line-height: 1.24;
+      letter-spacing: -0.01em;
+      background: linear-gradient(90deg, #0c4a6e 0%, #0284c7 48%, #7c3aed 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: clamp(14px, 2.2vh, 22px);
+    }
+    h2.slide-title {
+      text-align: center;
+      font-size: clamp(20px, 2.6vw, 32px);
+      font-weight: 800;
+      line-height: 1.24;
+      letter-spacing: -0.01em;
+      background: linear-gradient(90deg, #0369a1 0%, #6d28d9 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: clamp(14px, 2.2vh, 22px);
+    }
+    .hero-meta {
+      text-align: center;
+      font-size: clamp(13px, 1.4vw, 15px);
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .hero-members {
+      text-align: center;
+      font-size: clamp(12px, 1.2vw, 13.5px);
+      color: var(--soft);
+      line-height: 1.6;
+    }
+    .slide-note {
+      text-align: center;
+      font-size: clamp(11.5px, 1.15vw, 13px);
+      color: var(--soft);
+      margin-top: 12px;
+      line-height: 1.5;
+    }
+    .thanks-title {
+      text-align: center;
+      font-size: clamp(14.5px, 1.5vw, 16.5px);
+      font-weight: 800;
+      color: var(--blue-dark);
+      margin-top: 16px;
+    }
+    .thanks-sub {
+      text-align: center;
+      font-size: clamp(11.5px, 1.1vw, 12.5px);
+      color: var(--soft);
+      margin-top: 4px;
+    }
+
+    /* Pills */
+    .pill-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 18px; }
+    .pill {
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: clamp(11px, 1.1vw, 12px);
+      font-weight: 700;
+      border: 1px solid;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      line-height: 1.25;
+    }
+    .pill-blue { background: #e0f2fe; color: #0369a1; border-color: #7dd3fc; }
+    .pill-purple { background: #f3e8ff; color: #6d28d9; border-color: #d8b4fe; }
+    .pill-amber { background: #fef3c7; color: #b45309; border-color: #fcd34d; }
+    .pill-emerald { background: #d1fae5; color: #047857; border-color: #6ee7b7; }
+    .pill-rose { background: #ffe4e6; color: #be123c; border-color: #fda4af; }
+    .pill-slate { background: #f1f5f9; color: #334155; border-color: #cbd5e1; }
+    .pill-dark { background: #0f172a; color: #fff; border-color: #0f172a; }
+
+    /* Cards & Grids */
+    .card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: clamp(13px, 1.8vw, 18px) clamp(14px, 2vw, 20px);
+      box-shadow: 0 4px 16px -6px rgba(15, 23, 42, 0.08);
+      min-width: 0;
+      overflow-wrap: break-word;
+    }
+    .card-blue { border-top: 3px solid var(--blue); }
+    .card-purple { border-top: 3px solid var(--purple); }
+    .card-emerald { border-top: 3px solid var(--emerald); }
+    .card-amber { border-top: 3px solid var(--amber); }
+    .card-rose { border-top: 3px solid var(--rose); }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+
+    .card-title {
+      font-size: clamp(12px, 1.2vw, 14px);
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      line-height: 1.35;
+    }
+    .card-text {
+      font-size: clamp(12.5px, 1.22vw, 14.5px);
+      line-height: 1.56;
+      color: var(--muted);
+    }
+    .card-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: clamp(12.5px, 1.2vw, 14.2px);
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .card-list li::before { content: "• "; color: var(--blue); font-weight: 800; }
+
+    /* Members */
+    .member-card { text-align: center; padding: 15px 10px; }
+    .avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      margin: 0 auto 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 15px;
+      color: #fff;
+      background: linear-gradient(135deg, #0284c7, #7c3aed);
+    }
+    .member-name { font-weight: 700; font-size: 13.5px; color: var(--ink); line-height: 1.3; }
+    .member-id { font-size: 11.5px; color: var(--soft); margin: 4px 0 8px; font-variant-numeric: tabular-nums; }
+
+    /* Goal list */
+    .goal-list {
+      max-width: 880px;
+      margin: 0 auto;
+      list-style: none;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    .goal-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      font-size: clamp(12.8px, 1.25vw, 14px);
+      line-height: 1.52;
+      color: var(--ink);
+      background: rgba(255, 255, 255, 0.94);
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
+    }
+    .goal-num {
+      flex-shrink: 0;
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #0284c7, #7c3aed);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      margin-top: 1px;
+    }
+
+    /* Flow row (Slide 5) */
+    .flow-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 12px;
+    }
+    .flow-sep {
+      font-weight: 800;
+      color: var(--blue-dark);
+      font-size: 14px;
+    }
+    .flow-sep.is-arrow::after { content: "→"; }
+
+    /* Flow & Architecture */
+    .arch-wrap { display: flex; flex-direction: column; gap: 10px; }
+    .arch-layer {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 12px 16px;
+      min-width: 0;
+    }
+    .arch-layer-title {
+      font-size: clamp(10.5px, 1.05vw, 11.5px);
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--blue-dark);
+      margin-bottom: 9px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 4px 12px;
+    }
+    .arch-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 9px 12px;
+      text-align: center;
+      min-width: 0;
+    }
+    .arch-box strong { display: block; font-size: clamp(12px, 1.15vw, 13px); color: var(--ink); margin-bottom: 2px; }
+    .arch-box span { font-size: clamp(11px, 1.05vw, 11.8px); color: var(--soft); line-height: 1.35; display: block; }
+    .layer-arrow {
+      text-align: center;
+      font-size: clamp(11px, 1.1vw, 12.2px);
+      font-weight: 700;
+      color: var(--blue-dark);
+      letter-spacing: 0.03em;
+    }
+
+    /* Database Overview */
+    .db-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+      max-width: 840px;
+      margin: 0 auto;
+    }
+    .db-card { padding: 20px 22px; }
+    .db-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      margin-top: 10px;
+    }
+    .db-tag {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: clamp(12px, 1.2vw, 13.2px);
+      font-weight: 700;
+      color: #5b21b6;
+      background: #f5f3ff;
+      border: 1px solid #d8b4fe;
+      border-radius: 9px;
+      padding: 6px 13px;
+      box-shadow: 0 1px 2px rgba(109, 40, 217, 0.06);
+    }
+    .db-summary {
+      margin-top: 18px;
+      text-align: center;
+      font-size: clamp(12px, 1.15vw, 13px);
+      color: var(--soft);
+    }
+    .db-summary strong { color: var(--blue-dark); }
+
+    /* Stat Big */
+    .stat-num {
+      font-size: clamp(28px, 3.2vw, 38px);
+      font-weight: 800;
+      text-align: center;
+      line-height: 1.15;
+      background: linear-gradient(90deg, #0284c7, #7c3aed);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .stat-label {
+      text-align: center;
+      font-size: clamp(10.5px, 1vw, 11.5px);
+      font-weight: 700;
+      color: var(--soft);
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      margin-top: 4px;
+    }
+
+    /* Bottom Navigation */
+    .nav-bar {
+      position: fixed;
+      bottom: max(12px, env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      max-width: calc(100vw - 20px);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.12);
+      z-index: 50;
+    }
+    .nav-btn {
+      background: var(--blue);
+      color: #fff;
+      border: none;
+      padding: 7px 15px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: 0.18s;
+    }
+    .nav-btn:hover:not(:disabled) { background: var(--blue-dark); }
+    .nav-btn:disabled { background: #cbd5e1; cursor: not-allowed; }
+    .dots { display: flex; gap: 6px; align-items: center; }
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #cbd5e1;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .dot.active { width: 20px; background: var(--blue); }
+    .nav-mobile-counter {
+      display: none;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      padding: 0 6px;
+      white-space: nowrap;
+    }
+
+    /* Compact Fit for 1280x720 / 1366x768 Laptop & Projector Screens */
+    @media (max-height: 770px) and (min-width: 901px) {
+      .topbar { padding: 8px 26px; }
+      .stage { padding: 12px 26px 68px; }
+      h2.slide-title { margin-bottom: 14px; }
+      .grid-2, .grid-3, .grid-4, .grid-5 { gap: 10px; }
+      .card { padding: 12px 15px; }
+      .card-list { gap: 4px; }
+      .stat-num { font-size: clamp(24px, 2.8vw, 32px); }
+      .member-card { padding: 11px 8px; }
+      .avatar { width: 40px; height: 40px; font-size: 14px; margin-bottom: 6px; }
+      .arch-wrap { gap: 7px; }
+      .arch-layer { padding: 9px 14px; }
+      .nav-bar { bottom: 10px; padding: 6px 12px; }
+    }
+
+    /* Wide Monitor / Classroom Projector ( >= 1440px ) */
+    @media (min-width: 1440px) {
+      .slide { max-width: 1220px; }
+    }
+
+    /* Tablet Responsive (<= 980px) */
+    @media (max-width: 980px) {
+      .grid-5 { grid-template-columns: repeat(3, 1fr); }
+      .grid-4 { grid-template-columns: repeat(2, 1fr); }
+      .grid-3:not(.stats-grid) { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    /* Small Tablet / Large Mobile (<= 740px) */
+    @media (max-width: 740px) {
+      .grid-2, .grid-3:not(.stats-grid), .db-grid, .goal-list {
+        grid-template-columns: 1fr;
+      }
+      .grid-5 { grid-template-columns: repeat(2, 1fr); }
+      .grid-5 .member-card:last-child {
+        grid-column: 1 / -1;
+        max-width: 260px;
+        width: 100%;
+        margin: 0 auto;
+      }
+      .stats-grid { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+      .stats-grid .card { padding: 11px 8px; }
+    }
+
+    /* Mobile Responsive (<= 560px) */
+    @media (max-width: 560px) {
+      .br-desktop, .fs-shortcut { display: none; }
+      .topbar { padding: 9px 14px; font-size: 11px; }
+      .fs-btn { padding: 4px 9px; font-size: 11px; }
+      .stage { padding: 14px 12px 78px; }
+      .grid-4 { grid-template-columns: 1fr; }
+      .flow-row { flex-direction: column; gap: 6px; }
+      .flow-sep.is-arrow::after { content: "↓"; }
+      .nav-bar { gap: 8px; padding: 6px 10px; }
+      .nav-btn { padding: 6px 11px; font-size: 12px; }
+      .dots { gap: 4px; }
+      .dot { width: 5px; height: 5px; }
+      .dot.active { width: 14px; }
+    }
+
+    /* Ultra Narrow Mobile (<= 400px) */
+    @media (max-width: 400px) {
+      .grid-5, .stats-grid { grid-template-columns: 1fr; }
+      .grid-5 .member-card:last-child { max-width: none; }
+      .dots { display: none; }
+      .nav-mobile-counter { display: inline-block; }
+    }
+
+    /* Print / Save to PDF cleanly */
+    @media print {
+      body { background: #ffffff; display: block; }
+      .topbar, .nav-bar { display: none !important; }
+      .stage { display: block; padding: 0; }
+      .slide { display: block !important; page-break-after: always; padding: 20px 0; animation: none; }
+      .slide:last-child { page-break-after: auto; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <span>PQP AI-QUIZZ • NHÓM 17</span>
+    <div class="topbar-right">
+      <button class="fs-btn" onclick="toggleFullscreen()">⛶ Toàn màn hình<span class="fs-shortcut"> (F)</span></button>
+      <span id="slideCounter">Slide 1 / 13</span>
+    </div>
+  </header>
+
+  <main class="stage">
+    <!-- SLIDE 1: TRANG BÌA -->
+    <section class="slide active">
+      <div class="eyebrow">ĐẠI HỌC DUY TÂN • BẢO VỆ KHÓA LUẬN TỐT NGHIỆP • NHÓM 17</div>
+      <h1 class="hero-title">
+        Xây Dựng Hệ Thống Quản Lý Và<br class="br-desktop" />
+        Tổ Chức Thi Trắc Nghiệm Trực Tuyến<br class="br-desktop" />
+        PQP Tích Hợp AI
+      </h1>
+      <div class="pill-row">
+        <span class="pill pill-dark">Next.js 16 Fullstack</span>
+        <span class="pill pill-blue">React 19 & TypeScript</span>
+        <span class="pill pill-emerald">MongoDB & Mongoose</span>
+        <span class="pill pill-purple">Gemini AI Agent</span>
+        <span class="pill pill-amber">MediaPipe & TensorFlow.js</span>
+      </div>
+      <p class="hero-meta">
+        <strong>GVHD:</strong> ThS. Phan Long &nbsp;|&nbsp; Đà Nẵng, 12/2026
+      </p>
+      <p class="hero-members">
+        Nguyễn Hoàng Nhân • Trần Văn Tiệp • Nguyễn Mạnh Khang • Nguyễn Minh Phúc • Mai Trung Hiếu
+      </p>
+    </section>
+
+    <!-- SLIDE 2: THÀNH VIÊN & TIẾN ĐỘ -->
+    <section class="slide">
+      <div class="eyebrow">TỔ CHỨC NHÓM & KẾ HOẠCH</div>
+      <h2 class="slide-title">Thành Viên & Tiến Độ Dự Án</h2>
+      <div class="grid-5" style="margin-bottom:14px;">
+        <div class="card member-card">
+          <div class="avatar">HN</div>
+          <div class="member-name">Nguyễn Hoàng Nhân</div>
+          <div class="member-id">28211152261</div>
+          <span class="pill pill-blue">Scrum Master</span>
+        </div>
+        <div class="card member-card">
+          <div class="avatar">VT</div>
+          <div class="member-name">Trần Văn Tiệp</div>
+          <div class="member-id">28210245969</div>
+          <span class="pill pill-slate">Team Member</span>
+        </div>
+        <div class="card member-card">
+          <div class="avatar">MK</div>
+          <div class="member-name">Nguyễn Mạnh Khang</div>
+          <div class="member-id">28211129368</div>
+          <span class="pill pill-slate">Team Member</span>
+        </div>
+        <div class="card member-card">
+          <div class="avatar">MP</div>
+          <div class="member-name">Nguyễn Minh Phúc</div>
+          <div class="member-id">28211145892</div>
+          <span class="pill pill-slate">Team Member</span>
+        </div>
+        <div class="card member-card">
+          <div class="avatar">TH</div>
+          <div class="member-name">Mai Trung Hiếu</div>
+          <div class="member-id">28211100839</div>
+          <span class="pill pill-slate">Team Member</span>
+        </div>
+      </div>
+      <div class="grid-3">
+        <div class="card card-blue">
+          <div class="card-title" style="color:#0369a1;">📋 KHỞI TẠO & KẾ HOẠCH</div>
+          <div class="card-text"><strong>28/09 – 10/10/2026 (13 ngày)</strong><br />Khảo sát yêu cầu, Proposal, Project Plan, User Story & Thiết kế CSDL.</div>
+        </div>
+        <div class="card card-purple">
+          <div class="card-title" style="color:#7e22ce;">🚀 PHÁT TRIỂN (3 SPRINT)</div>
+          <div class="card-text"><strong>11/10 – 10/12/2026 (61 ngày)</strong><br />Sprint 1 (21 ngày) • Sprint 2 (20 ngày) • Sprint 3 (20 ngày).</div>
+        </div>
+        <div class="card card-emerald">
+          <div class="card-title" style="color:#047857;">✅ KIỂM THỬ & BÀN GIAO</div>
+          <div class="card-text"><strong>07/12 – 13/12/2026</strong><br />Họp nhận phản hồi, kiểm thử UAT, fix bug & hoàn thiện báo cáo.</div>
+        </div>
+      </div>
+      <p class="slide-note">
+        💰 Dự toán nhân lực: <strong style="color:#b45309;">584 giờ</strong> × 30.000đ/giờ = <strong style="color:#b45309;">17.520.000 VNĐ</strong> (Tổng ngân sách: 21.024.000 VNĐ)
+      </p>
+    </section>
+
+    <!-- SLIDE 3: BÀI TOÁN ĐẶT RA -->
+    <section class="slide">
+      <div class="eyebrow">LÝ DO CHỌN ĐỀ TÀI</div>
+      <h2 class="slide-title">Bài Toán Đặt Ra</h2>
+      <div class="grid-2">
+        <div class="card card-blue">
+          <div class="card-title" style="color:#0369a1;">🏛️ HẠN CHẾ THI CỬ TRUYỀN THỐNG</div>
+          <div class="card-text">Tốn chi phí in ấn, chấm bài và tổng hợp điểm thủ công; khó theo dõi lỗ hổng kiến thức chi tiết của từng học viên.</div>
+        </div>
+        <div class="card card-rose">
+          <div class="card-title" style="color:#be123c;">⚠️ GIAN LẬN KHI THI TRỰC TUYẾN</div>
+          <div class="card-text">Thí sinh dễ chuyển tab tra đáp án, nhờ người thi hộ hoặc dùng điện thoại, tài liệu ngoài luồng khi thiếu cơ chế giám sát AI.</div>
+        </div>
+        <div class="card card-purple">
+          <div class="card-title" style="color:#7e22ce;">🤖 GIẢI PHÁP AI + FULLSTACK WEB</div>
+          <div class="card-text">Chạy giám sát <strong>MediaPipe + TensorFlow.js</strong> ngay trên trình duyệt, kết hợp <strong>Gemini AI</strong> sinh câu hỏi, gợi ý tư duy và chẩn đoán phổ điểm.</div>
+        </div>
+        <div class="card card-emerald">
+          <div class="card-title" style="color:#047857;">🎯 MỤC TIÊU HỆ THỐNG</div>
+          <div class="card-text">Xây dựng quy trình khép kín: Quản lý chương trình → Ngân hàng đề AI → Tổ chức thi chống gian lận → Báo cáo Excel & Lộ trình học.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 4: MỤC TIÊU ĐẠT ĐƯỢC -->
+    <section class="slide">
+      <div class="eyebrow">PHẠM VI & MỤC TIÊU</div>
+      <h2 class="slide-title">Những Gì Hệ Thống Cần Đạt</h2>
+      <ul class="goal-list">
+        <li><span class="goal-num">1</span><span>Hoàn thiện nền tảng Web thi &amp; luyện thi <strong>Next.js Fullstack</strong> với <strong>27 User Stories</strong> cho 3 vai trò.</span></li>
+        <li><span class="goal-num">2</span><span>Phân quyền chặt chẽ <strong>Admin – Giáo viên – Học viên</strong>, kiểm duyệt chuyên môn giảng viên trước khi giảng dạy.</span></li>
+        <li><span class="goal-num">3</span><span>Quản lý cây chuyên đề, tài liệu học tập, ngân hàng câu hỏi (nhập Word/Excel, <strong>AI sinh đề</strong>) và cấu hình đề thi.</span></li>
+        <li><span class="goal-num">4</span><span>Tổ chức phòng thi trực tuyến qua <strong>mã PIN 6 ký tự</strong>, thông báo lịch thi, đồng bộ thời gian máy chủ &amp; tự thu bài.</span></li>
+        <li><span class="goal-num">5</span><span>Giám sát gian lận bằng <strong>AI Camera (MediaPipe + COCO-SSD)</strong>, khóa trình duyệt, chụp bằng chứng &amp; tự động đình chỉ.</span></li>
+        <li><span class="goal-num">6</span><span>Trợ lý <strong>Gemini AI Agent</strong> phân tích lỗ hổng kiến thức, xuất bảng điểm Excel và thanh toán lộ trình qua <strong>VietQR / VNPay</strong>.</span></li>
+      </ul>
+    </section>
+
+    <!-- SLIDE 5: TÁC NHÂN & LUỒNG NGHIỆP VỤ -->
+    <section class="slide">
+      <div class="eyebrow">TỔNG QUAN HỆ THỐNG</div>
+      <h2 class="slide-title">Tác Nhân & Luồng Hoạt Động</h2>
+      <div class="grid-3" style="margin-bottom:16px;">
+        <div class="card card-blue">
+          <div class="card-title" style="color:#0369a1;">🎓 HỌC VIÊN</div>
+          <ul class="card-list">
+            <li>Ôn tập theo chủ đề + Gợi ý tư duy AI</li>
+            <li>Nhận thông báo lịch thi &amp; Vào phòng (PIN)</li>
+            <li>Check-in Camera &amp; Thi giám sát AI</li>
+            <li>Xem lịch sử, mua lộ trình &amp; Chat Trợ lý AI</li>
+          </ul>
+        </div>
+        <div class="card card-purple">
+          <div class="card-title" style="color:#7e22ce;">👨‍🏫 GIÁO VIÊN</div>
+          <ul class="card-list">
+            <li>Quản lý chương trình học &amp; Tài liệu</li>
+            <li>Soạn câu hỏi (Tay / Word-Excel / Gemini AI)</li>
+            <li>Tạo đề thi, mở phòng thi &amp; Giám sát Live</li>
+            <li>Báo cáo phổ điểm, xuất Excel &amp; Tạo lộ trình</li>
+          </ul>
+        </div>
+        <div class="card card-amber">
+          <div class="card-title" style="color:#b45309;">🛡️ ADMIN</div>
+          <ul class="card-list">
+            <li>Quản lý &amp; phân quyền tài khoản người dùng</li>
+            <li>Phê duyệt hồ sơ chuyên môn giảng viên</li>
+            <li>Quản lý danh mục môn học (khóa/mở)</li>
+            <li>Quản lý đơn hàng, giao dịch &amp; doanh thu</li>
+          </ul>
+        </div>
+      </div>
+      <div class="card" style="padding:12px 16px;">
+        <div class="arch-layer-title" style="margin-bottom:8px;">LUỒNG XỬ LÝ THỐNG NHẤT TRONG NEXT.JS FULLSTACK</div>
+        <div class="flow-row">
+          <span class="pill pill-blue">React UI + AI Camera</span> <span class="flow-sep is-arrow"></span>
+          <span class="pill pill-dark">Next.js App Router (API &amp; SSR)</span> <span class="flow-sep is-arrow"></span>
+          <span class="pill pill-emerald">Mongoose ORM → MongoDB</span> <span class="flow-sep">+</span>
+          <span class="pill pill-purple">Gemini AI &amp; Cloudinary &amp; SePay</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 6: STACK CÔNG NGHỆ CHUẨN -->
+    <section class="slide">
+      <div class="eyebrow">CÔNG NGHỆ ÁP DỤNG (100% NEXT.JS FULLSTACK)</div>
+      <h2 class="slide-title">Stack Công Nghệ Hệ Thống</h2>
+      <div class="grid-2" style="margin-bottom:14px;">
+        <div class="card card-blue">
+          <div class="card-title" style="color:#0369a1;">⚡ NỀN TẢNG FULLSTACK (NEXT.JS)</div>
+          <div class="card-text" style="margin-bottom:8px;">Tích hợp cả Giao diện (UI) và Server API trong <strong>1 codebase duy nhất</strong>:</div>
+          <div class="pill-row" style="justify-content:flex-start; margin:0;">
+            <span class="pill pill-dark">Next.js 16 (App Router)</span>
+            <span class="pill pill-blue">React 19 &amp; TypeScript</span>
+            <span class="pill pill-purple">Tailwind CSS v4</span>
+            <span class="pill pill-emerald">API Route Handlers</span>
+            <span class="pill pill-slate">NextAuth v4 &amp; Zod</span>
+          </div>
+        </div>
+        <div class="card card-purple">
+          <div class="card-title" style="color:#7e22ce;">🤖 AI &amp; THỊ GIÁC MÁY TÍNH</div>
+          <div class="card-text" style="margin-bottom:8px;">Kết hợp <strong>Client-side CV</strong> chống gian lận &amp; <strong>Cloud LLM</strong> hỗ trợ học tập:</div>
+          <div class="pill-row" style="justify-content:flex-start; margin:0;">
+            <span class="pill pill-purple">Google Gemini AI</span>
+            <span class="pill pill-blue">Function Calling Agent</span>
+            <span class="pill pill-amber">MediaPipe Face Detection</span>
+            <span class="pill pill-rose">TensorFlow.js (COCO-SSD)</span>
+          </div>
+        </div>
+        <div class="card card-emerald">
+          <div class="card-title" style="color:#047857;">🗄️ CƠ SỞ DỮ LIỆU &amp; LƯU TRỮ</div>
+          <div class="card-text" style="margin-bottom:8px;">Lưu trữ dữ liệu linh hoạt theo cấu trúc tài liệu &amp; media đám mây:</div>
+          <div class="pill-row" style="justify-content:flex-start; margin:0;">
+            <span class="pill pill-emerald">MongoDB</span>
+            <span class="pill pill-blue">Mongoose 9 ODM (16 Models)</span>
+            <span class="pill pill-purple">Cloudinary Storage</span>
+            <span class="pill pill-slate">In-Memory Bus + Polling</span>
+          </div>
+        </div>
+        <div class="card card-amber">
+          <div class="card-title" style="color:#b45309;">💳 THANH TOÁN &amp; TIỆN ÍCH</div>
+          <div class="card-text" style="margin-bottom:8px;">Tự động hóa giao dịch, thông báo và xử lý tài liệu văn phòng:</div>
+          <div class="pill-row" style="justify-content:flex-start; margin:0;">
+            <span class="pill pill-amber">VietQR (SePay Webhook)</span>
+            <span class="pill pill-blue">VNPay Sandbox</span>
+            <span class="pill pill-emerald">XLSX &amp; Mammoth (DOCX)</span>
+            <span class="pill pill-slate">Nodemailer &amp; KaTeX</span>
+          </div>
+        </div>
+      </div>
+      <p class="slide-note">
+        💡 <strong>Điểm mạnh kiến trúc:</strong> Next.js App Router chạy cả <strong>Server Components</strong> + <strong>API Route Handlers</strong> trên cùng ứng dụng — không cần tách backend rời, dễ triển khai và bảo mật session tập trung.
+      </p>
+    </section>
+
+    <!-- SLIDE 7: GIÁM SÁT AI CHỐNG GIAN LẬN -->
+    <section class="slide">
+      <div class="eyebrow">CÔNG NGHỆ TRỌNG TÂM 1</div>
+      <h2 class="slide-title">AI Giám Sát Thi &amp; Chống Gian Lận</h2>
+      <div class="grid-2" style="margin-bottom:14px;">
+        <div class="card card-blue">
+          <div class="card-title" style="color:#0369a1;">📷 PHÁT HIỆN BẰNG CLIENT AI</div>
+          <ul class="card-list">
+            <li><strong>MediaPipe Face Detection:</strong> Kiểm tra vắng mặt, nhiều khuôn mặt, quay đầu hoặc cúi đầu quá góc.</li>
+            <li><strong>TensorFlow.js (COCO-SSD):</strong> Nhận diện vật dụng cấm trong khung hình (điện thoại, sách/vở, laptop).</li>
+            <li><strong>Xử lý tại trình duyệt:</strong> Không truyền stream video thô lên server, giảm tải băng thông &amp; bảo vệ riêng tư.</li>
+          </ul>
+        </div>
+        <div class="card card-purple">
+          <div class="card-title" style="color:#7e22ce;">🛡️ QUY TRÌNH XỬ LÝ VI PHẠM 4 BƯỚC</div>
+          <ul class="card-list">
+            <li><strong>1. Check-in bắt buộc:</strong> Bật camera &amp; xác nhận khuôn mặt trước khi vào phòng thi.</li>
+            <li><strong>2. Giám sát đa lớp:</strong> Theo dõi Fullscreen, chuyển tab/mất tiêu điểm, chặn Copy-Paste &amp; F12.</li>
+            <li><strong>3. Chụp bằng chứng:</strong> Tự chụp ảnh snapshot gửi về nhật ký phòng thi của Giáo viên.</li>
+            <li><strong>4. Cảnh báo &amp; Đình chỉ:</strong> Giáo viên cảnh báo/thu hồi bài trực tiếp hoặc tự động đình chỉ khi quá ngưỡng.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="grid-3">
+        <div class="card card-emerald"><div class="card-title" style="color:#047857;">⏱️ ĐỒNG BỘ GIỜ MÁY CHỦ</div><div class="card-text">Chặn vào muộn quá 15 phút; vào trễ chỉ làm thời gian còn lại và tự động nộp khi hết giờ.</div></div>
+        <div class="card card-amber"><div class="card-title" style="color:#b45309;">💾 AUTO-SAVE LIÊN TỤC</div><div class="card-text">Tự động lưu đáp án về API <code>save-answer</code>; F5 tải lại vẫn giữ nguyên bài làm &amp; đồng hồ.</div></div>
+        <div class="card card-rose"><div class="card-title" style="color:#be123c;">📸 LƯU VẾT ĐẦY ĐỦ</div><div class="card-text">Mọi vi phạm được lưu kèm timestamp, loại lỗi và ảnh chứng cứ phục vụ đối chiếu sau thi.</div></div>
+      </div>
+    </section>
+
+    <!-- SLIDE 8: TÍNH NĂNG CỐT LÕI & AI AGENT -->
+    <section class="slide">
+      <div class="eyebrow">CÔNG NGHỆ TRỌNG TÂM 2</div>
+      <h2 class="slide-title">Gemini AI Agent &amp; Nghiệp Vụ Thông Minh</h2>
+      <div class="grid-2">
+        <div class="card card-purple">
+          <div class="card-title" style="color:#7e22ce;">🤖 GEMINI AI AGENT (FUNCTION CALLING)</div>
+          <div class="card-text">Tích hợp trợ lý AI riêng cho <strong>Học viên</strong> và <strong>Giáo viên</strong>: tự động gọi hàm truy xuất lịch sử thi, giải thích câu hỏi sai, phân tích lỗ hổng kiến thức và lưu lịch sử hội thoại.</div>
+        </div>
+        <div class="card card-blue">
+          <div class="card-title" style="color:#0369a1;">📝 NGÂN HÀNG CÂU HỎI &amp; ĐỀ THI THÔNG MINH</div>
+          <div class="card-text">Tổ chức cây Chương/Chuyên đề; nhập câu hỏi hàng loạt từ Word/Excel/Text hoặc dùng <strong>Gemini AI trích xuất câu hỏi</strong>; cấu hình đảo câu &amp; đáp án cho từng thí sinh.</div>
+        </div>
+        <div class="card card-emerald">
+          <div class="card-title" style="color:#047857;">📊 BÁO CÁO PHỔ ĐIỂM &amp; XUẤT EXCEL</div>
+          <div class="card-text">Thống kê phòng thi đã kết thúc: điểm trung bình, tỷ lệ đạt, biểu đồ phổ điểm, AI phân tích các lỗi sai chung của lớp và xuất bảng điểm <code>.xlsx</code> chỉ bằng 1 click.</div>
+        </div>
+        <div class="card card-amber">
+          <div class="card-title" style="color:#b45309;">💳 LỘ TRÌNH HỌC &amp; VIETQR SEPAY</div>
+          <div class="card-text">Giáo viên đóng gói tài liệu + đề thi thành lộ trình học; học viên chuyển khoản qua mã QR, hệ thống nhận <strong>Webhook SePay</strong> tự động kích hoạt khóa học ngay lập tức.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 9: KIẾN TRÚC PHẦN MỀM CHUẨN -->
+    <section class="slide">
+      <div class="eyebrow">KIẾN TRÚC PHẦN MỀM</div>
+      <h2 class="slide-title">Mô Hình Kiến Trúc Next.js Fullstack</h2>
+      <div class="arch-wrap">
+        <div class="arch-layer" style="border-top:3px solid var(--blue);">
+          <div class="arch-layer-title">
+            <span>1. TẦNG TRÌNH DIỄN (CLIENT UI LAYER — REACT 19 + TAILWIND V4)</span>
+            <span>Browser / Client-side AI</span>
+          </div>
+          <div class="grid-4">
+            <div class="arch-box"><strong>Cổng Học Viên</strong><span>Ôn tập, Phòng thi, Lộ trình</span></div>
+            <div class="arch-box"><strong>Cổng Giáo Viên</strong><span>Ngân hàng đề, Giám sát, Phổ điểm</span></div>
+            <div class="arch-box"><strong>Cổng Quản Trị</strong><span>Users, Chuyên môn, Doanh thu</span></div>
+            <div class="arch-box" style="background:#f0f9ff; border-color:#7dd3fc;"><strong>AI Camera Hook</strong><span>MediaPipe + COCO-SSD</span></div>
+          </div>
+        </div>
+        <div class="layer-arrow">↕ HTTP / REST API &amp; Server Components (Xác thực JWT / NextAuth Session) ↕</div>
+        <div class="arch-layer" style="border-top:3px solid var(--purple);">
+          <div class="arch-layer-title">
+            <span>2. TẦNG ỨNG DỤNG &amp; API (NEXT.JS 16 APP ROUTER — SERVER RUNTIME)</span>
+            <span>70+ API Route Handlers</span>
+          </div>
+          <div class="grid-4">
+            <div class="arch-box"><strong>Auth &amp; Middleware</strong><span>RBAC, OTP Email, Reset Pass</span></div>
+            <div class="arch-box"><strong>Exam &amp; Proctoring</strong><span>PIN, Timer, Live Bus, Audit</span></div>
+            <div class="arch-box"><strong>AI Agent &amp; Export</strong><span>Gemini Tool Calling, ExcelJS</span></div>
+            <div class="arch-box"><strong>Roadmap &amp; Payment</strong><span>SePay Webhook, VNPay, Tiến độ</span></div>
+          </div>
+        </div>
+        <div class="layer-arrow">↕ Mongoose 9 ODM / External HTTPS APIs ↕</div>
+        <div class="arch-layer" style="border-top:3px solid var(--emerald);">
+          <div class="arch-layer-title">
+            <span>3. TẦNG DỮ LIỆU &amp; DỊCH VỤ NGOÀI</span>
+            <span>Persistence &amp; Cloud Services</span>
+          </div>
+          <div class="grid-3">
+            <div class="arch-box" style="background:#ecfdf5; border-color:#6ee7b7;"><strong>MongoDB Database</strong><span>16 Mongoose Models (5 Phân hệ)</span></div>
+            <div class="arch-box" style="background:#f5f3ff; border-color:#d8b4fe;"><strong>Cloudinary &amp; SMTP</strong><span>Tài liệu, Ảnh vi phạm, Mail OTP</span></div>
+            <div class="arch-box" style="background:#fffbeb; border-color:#fcd34d;"><strong>Google Gemini &amp; SePay/VNPay</strong><span>AI LLM &amp; Cổng thanh toán QR</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 10: LƯỢC ĐỒ CƠ SỞ DỮ LIỆU -->
+    <section class="slide">
+      <div class="eyebrow">THIẾT KẾ DATABASE</div>
+      <h2 class="slide-title">Lược Đồ Cơ Sở Dữ Liệu</h2>
+      <div class="db-grid">
+        <div class="card db-card">
+          <div class="card-title" style="color:#0369a1;">👥 QUẢN LÝ NGƯỜI DÙNG &amp; PHÂN QUYỀN</div>
+          <div class="db-tags">
+            <span class="db-tag">User</span>
+            <span class="db-tag">TeacherSpecialization</span>
+            <span class="db-tag">EmailVerificationOtp</span>
+            <span class="db-tag">PasswordResetToken</span>
+          </div>
+        </div>
+
+        <div class="card db-card">
+          <div class="card-title" style="color:#047857;">📚 CHƯƠNG TRÌNH &amp; NGÂN HÀNG ĐỀ</div>
+          <div class="db-tags">
+            <span class="db-tag">Subject</span>
+            <span class="db-tag">Topic</span>
+            <span class="db-tag">StudyMaterial</span>
+            <span class="db-tag">Question</span>
+            <span class="db-tag">Exam</span>
+          </div>
+        </div>
+
+        <div class="card db-card">
+          <div class="card-title" style="color:#b45309;">🎥 PHÒNG THI, GIÁM SÁT &amp; AI</div>
+          <div class="db-tags">
+            <span class="db-tag">ExamRoom</span>
+            <span class="db-tag">Notification</span>
+            <span class="db-tag">ExamAttempt</span>
+            <span class="db-tag">AiConversation</span>
+          </div>
+        </div>
+
+        <div class="card db-card">
+          <div class="card-title" style="color:#7e22ce;">💳 LỘ TRÌNH HỌC &amp; DOANH THU</div>
+          <div class="db-tags">
+            <span class="db-tag">Roadmap</span>
+            <span class="db-tag">LearningProgress</span>
+            <span class="db-tag">Order</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="db-summary">
+        Tổng cộng <strong>16 bảng (Mongoose Models)</strong> — MongoDB kết hợp Cloudinary
+      </div>
+    </section>
+
+    <!-- SLIDE 11: QUÁ TRÌNH PHÁT TRIỂN -->
+    <section class="slide">
+      <div class="eyebrow">QUÁ TRÌNH PHÁT TRIỂN (SCRUM — 27 USER STORIES)</div>
+      <h2 class="slide-title">Lộ Trình 3 Sprint Thực Hiện</h2>
+      <div class="grid-3" style="margin-bottom:14px;">
+        <div class="card card-blue">
+          <div class="card-title" style="color:#0369a1;">🏃 SPRINT 1 <span class="pill pill-blue" style="margin-left:auto;">11/10 – 31/10</span></div>
+          <ul class="card-list">
+            <li>Đăng nhập, Hồ sơ cá nhân, Quản lý người dùng</li>
+            <li>Quản lý môn học, Phê duyệt chuyên môn GV</li>
+            <li>Quản lý lộ trình &amp; Nội dung học tập</li>
+            <li>Ngân hàng câu hỏi, Quản lý đề thi, Ôn tập chủ đề</li>
+          </ul>
+        </div>
+        <div class="card card-purple">
+          <div class="card-title" style="color:#7e22ce;">⚡ SPRINT 2 <span class="pill pill-purple" style="margin-left:auto;">01/11 – 20/11</span></div>
+          <ul class="card-list">
+            <li>Đăng ký, Quên mật khẩu, Đăng xuất</li>
+            <li>Quản lý phòng thi, Tham gia phòng thi, Giám sát gian lận</li>
+            <li>Báo cáo kết quả thi, Lịch sử làm bài, Thông báo lịch thi</li>
+            <li>Xem chi tiết lộ trình &amp; Thanh toán lộ trình VietQR</li>
+          </ul>
+        </div>
+        <div class="card card-emerald">
+          <div class="card-title" style="color:#047857;">🎯 SPRINT 3 <span class="pill pill-emerald" style="margin-left:auto;">21/11 – 10/12</span></div>
+          <ul class="card-list">
+            <li>Quản lý giao dịch &amp; doanh thu (Admin)</li>
+            <li>Xem thống kê Dashboard Giảng viên</li>
+            <li>Xuất báo cáo bảng điểm Excel (<code>.xlsx</code>)</li>
+            <li>Phân tích lỗ hổng AI, Chat AI &amp; Lịch sử hội thoại</li>
+          </ul>
+        </div>
+      </div>
+      <div class="card" style="padding:12px 18px;">
+        <div class="card-text" style="text-align:center;">
+          📅 <strong>Cột mốc Scrum:</strong>
+          04/10 Kick-off &nbsp;•&nbsp;
+          31/10 Review Sprint 1 &nbsp;•&nbsp;
+          20/11 Review Sprint 2 &nbsp;•&nbsp;
+          07/12–09/12 Họp nhận phản hồi &nbsp;•&nbsp;
+          10/12–13/12 Kiểm thử, fix bug &amp; Báo cáo tổng kết.
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 12: CÁC GIAO DIỆN CHÍNH -->
+    <section class="slide">
+      <div class="eyebrow">DEMO HỆ THỐNG THỰC TẾ</div>
+      <h2 class="slide-title">Các Phân Hệ Giao Diện Chính</h2>
+      <div class="grid-3">
+        <div class="card card-blue">
+          <div class="card-title" style="color:#0369a1;">🔐 XÁC THỰC &amp; PHÂN QUYỀN</div>
+          <div class="card-text">Đăng ký OTP Email, Đăng nhập Google OAuth / Credentials, Quên mật khẩu &amp; Hồ sơ cá nhân theo vai trò.</div>
+        </div>
+        <div class="card card-emerald">
+          <div class="card-title" style="color:#047857;">📚 CHƯƠNG TRÌNH &amp; NGÂN HÀNG ĐỀ</div>
+          <div class="card-text">Cây chương trình đa cấp, tải tài liệu PDF/DOCX/MD, nhập câu hỏi Excel/Word &amp; Gemini AI sinh câu hỏi.</div>
+        </div>
+        <div class="card card-purple">
+          <div class="card-title" style="color:#7e22ce;">📝 TẠO ĐỀ &amp; CẤU HÌNH ĐỀ</div>
+          <div class="card-text">Quy trình 3 bước, bốc ngẫu nhiên theo ma trận chuyên đề/độ khó, đảo câu/đáp án &amp; thi thử xem trước.</div>
+        </div>
+        <div class="card card-amber">
+          <div class="card-title" style="color:#b45309;">🎥 PHÒNG THI &amp; THÔNG BÁO</div>
+          <div class="card-text">Mã PIN 6 ký tự chuẩn hóa IN HOA, mời học viên qua Chuông thông báo, đếm ngược phòng chờ &amp; chặn muộn &gt;15p.</div>
+        </div>
+        <div class="card card-rose">
+          <div class="card-title" style="color:#be123c;">📷 PHÒNG THI GIÁM SÁT AI LIVE</div>
+          <div class="card-text">Check-in khuôn mặt, phát hiện vắng mặt/vật dụng cấm (COCO-SSD), chụp bằng chứng &amp; xử lý đình chỉ tức thời.</div>
+        </div>
+        <div class="card card-blue">
+          <div class="card-title" style="color:#0369a1;">📊 BÁO CÁO PHỔ ĐIỂM &amp; EXCEL</div>
+          <div class="card-text">Biểu đồ phân bố điểm, danh sách chi tiết từng thí sinh (Đạt/Đình chỉ), phân tích AI lớp học &amp; xuất Excel.</div>
+        </div>
+        <div class="card card-purple">
+          <div class="card-title" style="color:#7e22ce;">🗺️ LỘ TRÌNH HỌC &amp; VIETQR</div>
+          <div class="card-text">Xây dựng lộ trình nhiều giai đoạn, xếp hạng học viên, thanh toán QR ngân hàng tự động qua SePay/VNPay.</div>
+        </div>
+        <div class="card card-emerald">
+          <div class="card-title" style="color:#047857;">🤖 ÔN TẬP &amp; TRỢ LÝ AI AGENT</div>
+          <div class="card-text">Ôn tập chủ đề kèm gợi ý tư duy, chẩn đoán lỗ hổng kiến thức cá nhân &amp; Chat AI lưu lịch sử hội thoại.</div>
+        </div>
+        <div class="card card-amber">
+          <div class="card-title" style="color:#b45309;">🛡️ QUẢN TRỊ &amp; DOANH THU</div>
+          <div class="card-text">Admin quản lý người dùng, duyệt minh chứng chuyên môn giảng viên, khóa/mở môn học &amp; thống kê doanh thu.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 13: KẾT LUẬN & HƯỚNG PHÁT TRIỂN -->
+    <section class="slide">
+      <div class="eyebrow">TỔNG KẾT KHÓA LUẬN</div>
+      <h2 class="slide-title">Kết Luận &amp; Hướng Phát Triển</h2>
+      <div class="grid-3 stats-grid" style="margin-bottom:14px;">
+        <div class="card"><div class="stat-num">3</div><div class="stat-label">SPRINT PHÁT TRIỂN</div></div>
+        <div class="card"><div class="stat-num">27 / 27</div><div class="stat-label">USER STORIES HOÀN THÀNH</div></div>
+        <div class="card"><div class="stat-num">16</div><div class="stat-label">MODELS CƠ SỞ DỮ LIỆU</div></div>
+      </div>
+      <div class="grid-3">
+        <div class="card card-emerald">
+          <div class="card-title" style="color:#047857;">✅ ĐÃ LÀM ĐƯỢC</div>
+          <ul class="card-list">
+            <li>Hoàn thiện toàn diện 27 chức năng trên kiến trúc <strong>Next.js 16 Fullstack</strong>.</li>
+            <li>Chống gian lận thông minh với <strong>MediaPipe + COCO-SSD</strong> ngay trên trình duyệt.</li>
+            <li>Tích hợp <strong>Gemini AI Agent</strong> sinh đề, tư vấn &amp; phân tích lỗ hổng kiến thức.</li>
+            <li>Tích hợp thanh toán <strong>VietQR (SePay)</strong> &amp; xuất báo cáo Excel chuẩn xác.</li>
+          </ul>
+        </div>
+        <div class="card card-rose">
+          <div class="card-title" style="color:#be123c;">⚠️ HẠN CHẾ</div>
+          <ul class="card-list">
+            <li>Tốc độ AI Camera trên trình duyệt phụ thuộc vào phần cứng máy tính thí sinh.</li>
+            <li>Chưa hỗ trợ WebSocket chuyên dụng cho quy mô hàng nghìn thí sinh đồng thời.</li>
+            <li>Chưa hỗ trợ chấm thi tự luận viết tay và ứng dụng Mobile riêng biệt.</li>
+          </ul>
+        </div>
+        <div class="card card-amber">
+          <div class="card-title" style="color:#b45309;">🚀 HƯỚNG PHÁT TRIỂN</div>
+          <ul class="card-list">
+            <li>Nâng cấp WebSockets / Redis Pub-Sub khi mở rộng quy mô kỳ thi cấp trường.</li>
+            <li>Tích hợp AI OCR chấm bài tự luận viết tay &amp; nhận diện âm thanh chống nhắc bài.</li>
+            <li>Phát triển Mobile App (iOS / Android) đồng bộ lộ trình ôn thi mọi lúc mọi nơi.</li>
+          </ul>
+        </div>
+      </div>
+      <p class="thanks-title">
+        Trân trọng cảm ơn quý Thầy Cô và các bạn đã lắng nghe!
+      </p>
+      <p class="thanks-sub">
+        Nhóm 17 • Khoa Công nghệ Thông tin • Đại học Duy Tân • Đà Nẵng 2026
+      </p>
+    </section>
+  </main>
+
+  <nav class="nav-bar">
+    <button class="nav-btn" id="prevBtn" onclick="go(-1)">← Trước</button>
+    <div class="dots" id="dots"></div>
+    <span class="nav-mobile-counter" id="navMobileCounter">1 / 13</span>
+    <button class="nav-btn" id="nextBtn" onclick="go(1)">Tiếp →</button>
+  </nav>
+
+  <script>
+    const slides = document.querySelectorAll('.slide');
+    const counter = document.getElementById('slideCounter');
+    const navMobileCounter = document.getElementById('navMobileCounter');
+    const dotsEl = document.getElementById('dots');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    let cur = 0;
+
+    slides.forEach((_, idx) => {
+      const d = document.createElement('span');
+      d.className = 'dot' + (idx === 0 ? ' active' : '');
+      d.title = `Slide ${idx + 1}`;
+      d.onclick = () => show(idx);
+      dotsEl.appendChild(d);
+    });
+
+    function show(idx) {
+      cur = Math.max(0, Math.min(slides.length - 1, idx));
+      slides.forEach((s, i) => s.classList.toggle('active', i === cur));
+      document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === cur));
+      counter.textContent = `Slide ${cur + 1} / ${slides.length}`;
+      navMobileCounter.textContent = `${cur + 1} / ${slides.length}`;
+      prevBtn.disabled = cur === 0;
+      nextBtn.disabled = cur === slides.length - 1;
+      history.replaceState(null, '', `#${cur + 1}`);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function go(delta) { show(cur + delta); }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.();
+      } else {
+        document.exitFullscreen?.();
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
+        e.preventDefault();
+        go(1);
+      } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+        e.preventDefault();
+        go(-1);
+      } else if (e.key.toLowerCase() === 'f') {
+        toggleFullscreen();
+      }
+    });
+
+    let touchStartX = 0;
+    let touchStartY = 0;
+    document.addEventListener('touchstart', (e) => {
+      touchStartX = e.changedTouches[0].clientX;
+      touchStartY = e.changedTouches[0].clientY;
+    }, { passive: true });
+    document.addEventListener('touchend', (e) => {
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      const dy = e.changedTouches[0].clientY - touchStartY;
+      if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+        go(dx < 0 ? 1 : -1);
+      }
+    }, { passive: true });
+
+    const initialHash = parseInt(location.hash.replace('#', ''), 10);
+    show(Number.isFinite(initialHash) ? initialHash - 1 : 0);
+  </script>
+</body>
+</html>
